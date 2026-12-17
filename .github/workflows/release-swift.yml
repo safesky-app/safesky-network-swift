@@ -1,0 +1,65 @@
+# Release of the Swift package, second half: in its own public repository,
+# safesky-app/safesky-network-swift.
+#
+# Started by the tag v<version> that the source repository pushes once the library passed its gates
+# there. For a Swift package the tag is the publication: Swift Package Manager and Xcode resolve the
+# package from this repository's tags. This workflow tests the tag again, builds it for iOS, adds
+# the published tag to an empty package the way a developer does, and creates the GitHub release
+# from the CHANGELOG entry.
+#
+# This file is written by the source repository (sdk/swift/.github/workflows/release-swift.yml
+# there): never edit it here. See SafeSky-Network-API-Libraries-Release-SPEC-V1.md in the source
+# repository.
+name: Release Swift
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests on macOS, build for iOS
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+      - name: Tag, version and CHANGELOG agree
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          found=$(sed -n 's/^public let safeSkyNetworkVersion = "\(.*\)"$/\1/p' Sources/SafeSkyNetwork/SafeSkyNetworkClient.swift)
+          if [ "$found" != "$version" ]; then echo "::error::the tag says $version, the package says $found"; exit 1; fi
+          grep -q "^## $version, " CHANGELOG.md || { echo "::error::CHANGELOG.md has no entry for $version"; exit 1; }
+      - run: swift test
+      - name: Build for iOS devices
+        run: xcodebuild build -scheme SafeSkyNetwork -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/ios" -quiet
+
+  release:
+    name: Install test and GitHub release
+    needs: test
+    runs-on: macos-latest
+    permissions:
+      contents: write   # the GitHub release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The published tag used from an empty package
+        run: tools/smoke-swift.sh "${GITHUB_REF_NAME#v}"
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            echo "the release $GITHUB_REF_NAME exists"; exit 0
+          fi
+          awk -v heading="## $version," 'index($0, heading) == 1 { on = 1; next } /^## / && on { exit } on' CHANGELOG.md \
+            | sed -e '/./,$!d' > "$RUNNER_TEMP/notes.md"
+          flags=""
+          case "$version" in *-*) flags="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" --verify-tag $flags \
+            --title "Swift $version" --notes-file "$RUNNER_TEMP/notes.md"
