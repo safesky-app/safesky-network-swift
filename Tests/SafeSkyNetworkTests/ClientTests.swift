@@ -51,7 +51,7 @@ final class ClientTests: XCTestCase {
         XCTAssertEqual("radius=5000", seen.query)
         XCTAssertEqual("MOTORPLANE", seen.json?["aircraft_type"]?.stringValue)
         XCTAssertNotNil(seen.json?["last_update"]?.intValue)
-        XCTAssertEqual("safesky-network-swift/0.3.0", seen.headers["user-agent"])
+        XCTAssertEqual("safesky-network-swift/0.3.1", seen.headers["user-agent"])
         XCTAssertEqual("SS-HMAC-SHA256-V1", seen.headers["x-ss-alg"])
         XCTAssertFalse(seen.gzip)
     }

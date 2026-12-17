@@ -18,7 +18,7 @@ import UIKit
 #endif
 
 /// The version of this library.
-public let safeSkyNetworkVersion = "0.3.0"
+public let safeSkyNetworkVersion = "0.3.1"
 
 /// A client for one API key.
 ///

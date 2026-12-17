@@ -1,7 +1,7 @@
 // swift-tools-version:5.9
 //
-// SafeSkyNetwork 0.3.0
-// Client for the SafeSky Network API: send positions and receive the traffic around them over UDP or HTTPS.
+// SafeSkyNetwork 0.3.1
+// Client for the SafeSky Network API: your app or device publishes its position to the SafeSky Network and shows the traffic around it.
 // Documentation: https://developers.safesky-network.com/docs
 //
 // Apple frameworks only (Foundation, CryptoKit, Network), no other dependency.

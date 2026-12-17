@@ -12,7 +12,7 @@ In Xcode, choose File, then Add Package Dependencies, and enter `https://github.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/safesky-app/safesky-network-swift.git", from: "0.3.0"),
+    .package(url: "https://github.com/safesky-app/safesky-network-swift.git", from: "0.3.1"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [
